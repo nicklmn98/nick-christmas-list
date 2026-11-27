@@ -30,6 +30,7 @@ h1{font:400 clamp(34px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0 
 .wrap{max-width:880px;margin:0 auto;padding:0 max(5vw,16px) 56px}
 .how{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 6px;color:var(--muted);font-size:14px}
 .how b{color:var(--ink);font-weight:600}
+.sync{color:var(--berry);font-weight:600}.sync:empty{display:none}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .chip{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:#fff}
@@ -79,7 +80,8 @@ footer{color:var(--muted);font-size:13px;margin-top:36px}
 <main class="wrap">
   <div class="how">
     <span><b>Coordinating?</b> Use the family group text so it stays a surprise.</span>
-    <span><b>Bought</b> marks an item on this device only, to help you keep track.</span>
+    <span><b>Bought</b> is shared: tap it after you buy something so everyone with this link sees it's taken.</span>
+    <span class="sync" id="sync" role="status"></span>
   </div>
   <div class="bar" role="group" aria-label="Filter by budget">
     <button class="chip" data-f="all" aria-pressed="true">All</button>
@@ -141,14 +143,26 @@ const S=[
 ];
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const band=p=>p<50?"a":p<100?"b":p<300?"c":"d";
-let got={};try{got=JSON.parse(localStorage.getItem("xmas-got")||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem("xmas-got",JSON.stringify(got))}catch(e){}};
+// Google Apps Script web app that stores shared "Bought" marks (see apps-script/Code.gs).
+const API="https://script.google.com/macros/s/AKfycbxBHHvOIoc4DulZ2WsjyQw29nMuDcceCkl4wEtJoCJuQFoMmyDv4EXervsFRbtg4vHE/exec";
+let got={};try{got=JSON.parse(localStorage.getItem("xmas-got2")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("xmas-got2",JSON.stringify(got))}catch(e){}};
+const syncEl=document.getElementById("sync");
+const sync=t=>{syncEl.textContent=t||""};
+async function call(q){
+  const r=await fetch(API+(q||""),{cache:"no-store"});
+  const j=await r.json();
+  if(!r.ok||!Array.isArray(j.bought))throw new Error("bad response");
+  return j.bought;
+}
+function setShared(arr){got={};arr.forEach(k=>{got[k]=1});save();sync();render();}
+function pull(){if(API)call().then(setShared).catch(()=>sync("Couldn't load shared marks right now. Showing what this device saw last."));}
 let f="all";
 const list=document.getElementById("list"),count=document.getElementById("count");
 function render(){
   let n=0;
   const html=S.map((sec,si)=>{
-    const rows=sec.i.map((it,ii)=>({it,id:si+"-"+ii})).filter(r=>f==="all"||band(r.it[1])===f);
+    const rows=sec.i.map(it=>({it,id:it[0]})).filter(r=>f==="all"||band(r.it[1])===f);
     if(!rows.length)return "";
     n+=rows.length;
     return `<section><h2>${esc(sec.t)}${sec.fam?'<span class="badge">Entire Elleman family only</span>':sec.split?'<span class="badge">Good to split</span>':""}</h2>${sec.s?`<p class="sub${sec.fam?" fam":""}">${esc(sec.s)}</p>`:""}<ul>${rows.map(({it,id})=>`<li class="${got[id]?"got":""}"><div><div class="name">${esc(it[0])}</div>${it[3]?`<div class="note">${esc(it[3])}</div>`:""}</div><div class="price">${esc(it[2])}</div><div class="acts">${(Array.isArray(it[4])?it[4]:[["Shop",it[4]]]).map(([l,u])=>`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}<button class="mine" data-id="${id}" aria-pressed="${!!got[id]}">${got[id]?"Bought ✓":"Bought"}</button></div></li>`).join("")}</ul></section>`;
@@ -164,11 +178,17 @@ document.querySelector(".bar").addEventListener("click",e=>{
 });
 list.addEventListener("click",e=>{
   const b=e.target.closest(".mine");if(!b)return;
-  const id=b.dataset.id;
-  if(got[id])delete got[id];else got[id]=1;
+  const id=b.dataset.id,was=!!got[id];
+  if(was)delete got[id];else got[id]=1;
   save();render();
+  if(!API)return;
+  call("?id="+encodeURIComponent(id)+"&v="+(was?0:1)).then(setShared).catch(()=>{
+    if(was)got[id]=1;else delete got[id];
+    save();render();sync("Couldn't save that. Check your connection and tap Bought again.");
+  });
 });
-render();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()});
+render();pull();
 }
 </script>
 </body>
