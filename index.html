@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nick's Christmas List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm family note, tidy and easy for every generation to use
+   IDEA: a gift tag tied with ribbon on a shopping list
+   PICTURE: the list itself, led by a ribbon-and-tag header
+   COLOUR and TYPE: pine green field, white paper, cranberry accent; DM Serif Display + Inter
+   LAYOUT: header band, budget chips, then category sections of item rows */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1a15);--paper:light-dark(#ffffff,#16241d);--ink:light-dark(#16211b,#eef3ef);
+--muted:light-dark(#5b6b62,#a3b3aa);--line:light-dark(#e3e9e5,#25362d);
+--pine:light-dark(#1d4a37,#1d4a37);--pine2:light-dark(#2c6a50,#3f8a69);--berry:light-dark(#b4233f,#ff6b86);--chip:light-dark(#eef4f0,#1d2e25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.hero{background:var(--pine);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px) clamp(24px,4vw,40px);position:relative;overflow:hidden}
+.hero-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+h1{font:400 clamp(34px,6vw,52px)/1.05 "DM Serif Display",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0;max-width:52ch;color:#d9e8df}
+.tag{width:120px;height:120px}
+@media(max-width:600px){.hero-in{grid-template-columns:1fr}.tag{display:none}}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(5vw,16px) 56px}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin:20px 0 6px;color:var(--muted);font-size:14px}
+.how b{color:var(--ink);font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pine2);border-color:var(--pine2);color:#fff}
+.chip:focus-visible,.shop:focus-visible,.mine:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.count{margin-left:auto;color:var(--muted);font-size:14px}
+section{margin-top:28px}
+h2{font:400 26px/1.15 "DM Serif Display",Georgia,serif;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.sub.fam{color:var(--berry);font-weight:600;font-size:15px;border-left:3px solid var(--berry);padding-left:10px}
+.badge{display:inline-block;background:var(--berry);color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-left:8px;vertical-align:3px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.name{font-weight:600}
+.note{color:var(--muted);font-size:14px}
+.price{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-weight:500}
+.acts{display:flex;gap:8px}
+.shop{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--pine);color:#fff;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+.mine{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer;font:500 14px Inter,sans-serif;padding:0 12px;white-space:nowrap}
+li.got .name{text-decoration:line-through;color:var(--muted)}
+li.got .mine{background:var(--berry);border-color:var(--berry);color:#fff}
+@media(max-width:600px){li{grid-template-columns:minmax(0,1fr) auto}.acts{grid-column:1/-1}.shop{flex:1}}
+.empty{color:var(--muted);padding:24px 0}
+footer{color:var(--muted);font-size:13px;margin-top:36px}
+@media(prefers-reduced-motion:no-preference){li{transition:background .2s}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <h1>Nick's Christmas List</h1>
+      <p>Thanks for shopping for me! Tap <b>Shop</b> to open the store. Prices are approximate and change with sales, so watch for Black Friday deals.</p>
+    </div>
+    <svg class="tag" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M60 8 C40 20 34 34 44 40 C54 46 60 30 60 22 C60 30 66 46 76 40 C86 34 80 20 60 8Z" fill="#b4233f"/>
+      <path d="M60 22 L60 46" stroke="#ff8fa3" stroke-width="2"/>
+      <g transform="rotate(-8 60 80)">
+        <path d="M30 52 H82 L96 80 L82 108 H30 Z" fill="#fff"/>
+        <path d="M30 52 H82 L96 80 L82 108 H30 Z" fill="none" stroke="#e3e9e5" stroke-width="2"/>
+        <circle cx="82" cy="80" r="5" fill="#1d4a37"/>
+        <path d="M42 74 H72 M42 86 H64" stroke="#1d4a37" stroke-width="4" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="how">
+    <span><b>Coordinating?</b> Use the family group text so it stays a surprise.</span>
+    <span><b>Bought</b> marks an item on this device only, to help you keep track.</span>
+  </div>
+  <div class="bar" role="group" aria-label="Filter by budget">
+    <button class="chip" data-f="all" aria-pressed="true">All</button>
+    <button class="chip" data-f="a" aria-pressed="false">Under $50</button>
+    <button class="chip" data-f="b" aria-pressed="false">$50–$100</button>
+    <button class="chip" data-f="c" aria-pressed="false">$100–$300</button>
+    <button class="chip" data-f="d" aria-pressed="false">$300+</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="list"></div>
+  <footer>Pick-one sections only need one of the options. Big items are good to split.</footer>
+</main>
+
+<script>
+{
+const S=[
+ {t:"Tennis ball machine",s:"Only for the entire Elleman family. This is one shared gift from the whole family, not a gift for Nick alone.",fam:true,split:true,i:[
+  ["Pongbot Pace S Pro",1240,"~$1,240","Elleman family gift only. Code gadgetsandwearables takes $75 off at checkout","https://store.pongbotsports.com/collections/tennis-ball-machine-bundles"]]},
+ {t:"3D printer",s:"Pick one",split:true,i:[
+  ["Bambu Lab A1 Combo",359,"~$359–$399","Open frame, 4-color printing","https://us.store.bambulab.com/products/a1"],
+  ["Bambu Lab P2S Combo",649,"~$649–$799","Enclosed, quieter","https://www.bhphotovideo.com/c/product/1940049-REG/bambu_lab_pf004_u_sa007_us1_p2s_combo.html"]]},
+ {t:"Garage kit for oil changes",s:"Any of these",i:[
+  ["RhinoRamps MAX",90,"~$90–$115","Low-profile car ramps, at Ace Hardware","https://www.acehardware.com/p/8737801"],
+  ["Rubber wheel chocks, 2-pack",15,"~$15","","https://www.homedepot.com/p/MaxxHaul-8-in-x-5-in-x-4-in-Rubber-Wheel-Chock-with-Rope-2-Pack-50012/308676685"],
+  ["Tekton 3/8\" click torque wrench",50,"~$50","10–80 ft-lb","https://tekton.com/3-8-inch-drive-click-torque-wrench-24330"],
+  ["GearWrench 3-jaw oil filter wrench",16,"~$16","","https://www.zoro.com/gearwrench-38-drive-universal-3-jaw-oil-filter-wrench-3288d/i/G3489701/"],
+  ["4-gallon drain pan with spout",20,"~$20","","https://carid.com/oem-tools/4-gal-drain-pan-mpn-87033.html"],
+  ["Lisle low-profile creeper",50,"~$50","","https://lislecorp.com/creepers/low-profile-plastic-creeper-black"]]},
+ {t:"DIY smart home",s:"You don't have to get everything in this section. Any single piece is a great gift on its own.",i:[
+  ["Home Assistant Green",160,"~$160–$200","The hub everything else connects to","https://www.home-assistant.io/green"],
+  ["Home Assistant Connect ZBT-2",49,"~$49","Zigbee/Thread USB adapter","https://www.home-assistant.io/connect/zbt-2"],
+  ["ThirdReality Zigbee smart plugs",14,"~$14 each","2 to 4 of them","https://www.thirdreality.com/products/smart-plug-e3"],
+  ["Lutron Caséta smart switch kit",105,"~$105","1 to 2 light switches; the kit includes the bridge","https://www.bestbuy.com/site/lutron-caseta-smart-switch-starter-kit-white/6431886.p"]]},
+ {t:"Watch",i:[
+  ["Apple Watch SE 3",219,"~$219–$279","44mm, GPS","https://www.apple.com/apple-watch-se/"]]},
+ {t:"Coffee",i:[
+  ["Breville Naked Portafilter, 54mm",90,"~$90","Breville's own, so it fits the Bambino Plus","https://crateandbarrel.com/breville-naked-portafilter-espresso-54mm-portafilter/s567490"],
+  ["Breville Knock Box 10",35,"~$35–$40","Brushed stainless, holds 10 used pucks","https://www.breville.com/en-us/product/BEA501BSS0ZNA1"]]},
+ {t:"Home gym and night running",i:[
+  ["BioLite HeadLamp 425",60,"~$60","Rechargeable running headlamp, stays put without bouncing","https://www.amazon.com/BioLite-HeadLamp-Ultra-Lightweight-Rechargeable-Versatile/dp/B0BH6PMPHH"],
+  ["Noxgear Tracer2 light-up vest",60,"~$60","Size M/L. Lights up in color, visible from all sides","https://www.fleetfeet.com/products/noxgear-tracer-2"],
+  ["Lululemon Fast and Free running gloves",38,"~$38–$48","Men's size L, touchscreen fingertips","https://shop.lululemon.com/p/gloves-mittens/M-Fast-and-Free-Fleece-Run-Gloves/_/prod11530385?color=0001"],
+  ["Foam gym floor tiles",23,"~$23 per pack","Black TrafficMaster 24 sq ft pack, 2–3 packs","https://www.homedepot.com/b/Flooring-Gym-Flooring-Gym-Floor-Tiles/Coin/Diamond-Plate/N-5yc1vZc4oeZ1z1ndcvZ1z1ndgq"],
+  ["TriggerPoint Charge Vibe foam roller",50,"~$50","Vibrating roller","https://www.amazon.com/s?k=TriggerPoint+Charge+Vibe+vibrating+foam+roller"]]},
+ {t:"Clothes",s:"Size Large, athletic fit. Navy, charcoal or a richer color",i:[
+  ["Banana Republic merino sweater",100,"~$100","Half-zip or henley","https://bananarepublic.gap.com/shop/mens-merino-tops"],
+  ["Abercrombie men's sweater or sweater polo",60,"~$60–$100","Any men's style, from the men's sweaters page","https://www.abercrombie.com/shop/us/mens-sweaters"],
+  ["J.Crew cotton-cashmere crewneck",80,"~$80–$100","","https://www.jcrew.com/p/mens_category/sweaters/pullover/cottoncashmere-piqu-crewneck-sweater/G8016"],
+  ["Vuori men's Waffle Henley",98,"~$98","Check that size L is available","https://saintbernard.com/products/vuori-mens-long-sleeve-waffle-henley"],
+  ["True Classic henley 3-pack",50,"~$50–$70","","https://trueclassictees.com/products/essential-henley-3-pack"],
+  ["Any Lululemon tee",40,"~$40–$80","Any style or color","https://shop.lululemon.com/c/mens-t-shirts/_/N-8p1?mnid=mn"]]},
+ {t:"Tennis clothes",s:"Men's, size Large. Any style or color from these brands",i:[
+  ["Lululemon men's tennis shorts",40,"~$40–$78","Pace Breaker, Zeroed In or any tennis short","https://shop.lululemon.com/c/men-tennis-shorts/n1f38azjn1cznrqw"],
+  ["Wilson men's tennis shirts and shorts",40,"~$40–$98","At Midwest Sports: choose Wilson under Brand","https://www.midwestsports.com/mens-tennis-apparel/c/700/"]]},
+ {t:"Maybe",s:"Nice to have.",i:[
+  ["Pellet smoker: Traeger Woodridge Pro or Recteq Backyard Beast 1200",1000,"~$1,000–$1,150","Either one works. Much cheaper lightly used on Facebook Marketplace",[["Traeger","https://www.homedepot.com/p/Traeger-Woodridge-Pro-Wi-Fi-Wood-Pellet-Grill-and-Smoker-in-Black-TFB97JLH/331240292"],["Recteq","https://www.abt.com/Recteq-Backyard-Beast-1200-Pellet-Grill-Smoker-in-Black-RT1200BB/p/246852.html"]]],
+  ["Milwaukee M18 FUEL 18\" hedge trimmer (3001-20)",189,"~$189","Tool only. Uses my existing M18 batteries","https://www.homedepot.com/p/Milwaukee-M18-FUEL-18-in-18V-Lithium-Ion-Brushless-Cordless-Hedge-Trimmer-Tool-Only-3001-20/318808404"],
+  ["BenQ ScreenBar Halo 2",180,"~$180","Monitor light bar","https://www.benq.com/en-us/lighting/monitor-light/screenbar-halo-2/buy.html"]]}
+];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const band=p=>p<50?"a":p<100?"b":p<300?"c":"d";
+let got={};try{got=JSON.parse(localStorage.getItem("xmas-got")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("xmas-got",JSON.stringify(got))}catch(e){}};
+let f="all";
+const list=document.getElementById("list"),count=document.getElementById("count");
+function render(){
+  let n=0;
+  const html=S.map((sec,si)=>{
+    const rows=sec.i.map((it,ii)=>({it,id:si+"-"+ii})).filter(r=>f==="all"||band(r.it[1])===f);
+    if(!rows.length)return "";
+    n+=rows.length;
+    return `<section><h2>${esc(sec.t)}${sec.fam?'<span class="badge">Entire Elleman family only</span>':sec.split?'<span class="badge">Good to split</span>':""}</h2>${sec.s?`<p class="sub${sec.fam?" fam":""}">${esc(sec.s)}</p>`:""}<ul>${rows.map(({it,id})=>`<li class="${got[id]?"got":""}"><div><div class="name">${esc(it[0])}</div>${it[3]?`<div class="note">${esc(it[3])}</div>`:""}</div><div class="price">${esc(it[2])}</div><div class="acts">${(Array.isArray(it[4])?it[4]:[["Shop",it[4]]]).map(([l,u])=>`<a class="shop" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}<button class="mine" data-id="${id}" aria-pressed="${!!got[id]}">${got[id]?"Bought ✓":"Bought"}</button></div></li>`).join("")}</ul></section>`;
+  }).join("");
+  list.innerHTML=html||'<p class="empty">Nothing in this price range.</p>';
+  count.textContent=n+" item"+(n===1?"":"s");
+}
+document.querySelector(".bar").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  f=b.dataset.f;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));
+  render();
+});
+list.addEventListener("click",e=>{
+  const b=e.target.closest(".mine");if(!b)return;
+  const id=b.dataset.id;
+  if(got[id])delete got[id];else got[id]=1;
+  save();render();
+});
+render();
+}
+</script>
+</body>
+</html>
